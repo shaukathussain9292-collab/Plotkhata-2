@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2545">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Plot Khata</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F2F5F8; --surface: #FFFFFF; --fg: #0F1B2D; --muted: #5B6B7B; --line: #DDE3E9;
+  --brand: #0B2545; --brand-fg: #FFFFFF; --accent: #0E7C66; --accent-fg: #FFFFFF; --soft: #E3F3EF;
+  --ok: #1E7B4B; --warn: #A9640A; --bad: #B3261E; --field: #F7F9FB;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1520; --surface: #152231; --fg: #E6EDF3; --muted: #93A4B3; --line: #26384A;
+    --brand: #0F2236; --accent: #3FB89F; --accent-fg: #04201B; --soft: #153A35;
+    --ok: #5BC48A; --warn: #E3A53B; --bad: #F0817A; --field: #0F1A26; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1520; --surface: #152231; --fg: #E6EDF3; --muted: #93A4B3; --line: #26384A;
+  --brand: #0F2236; --accent: #3FB89F; --accent-fg: #04201B; --soft: #153A35;
+  --ok: #5BC48A; --warn: #E3A53B; --bad: #F0817A; --field: #0F1A26; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.45; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+img { max-width: 100%; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h2 { font-size: 1.02rem; }
+h3 { font-size: 0.95rem; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.top { position: sticky; top: 0; z-index: 30; background: var(--brand); color: var(--brand-fg); }
+.top-in { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding-block: 10px; min-height: 58px; }
+.top .tt { flex: 1; min-width: 0; }
+.top .co { font-size: 0.72rem; opacity: 0.75; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top h1 { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logo { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.14); display: grid; place-items: center; overflow: hidden; flex: none; font-weight: 700; }
+.logo img { width: 100%; height: 100%; object-fit: cover; }
+.backbtn { color: var(--brand-fg); text-decoration: none; width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.14); display: grid; place-items: center; flex: none; }
+.backbtn svg { width: 20px; height: 20px; }
+.topbtn { background: rgba(255,255,255,0.16); color: var(--brand-fg); border: 0; border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: 0.85rem; min-height: 38px; }
+
+main { max-width: 640px; margin: 0 auto; padding-block: 14px; display: flex; flex-direction: column; gap: 14px; }
+.sub { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.row > * { min-width: 0; }
+.title { font-weight: 600; overflow-wrap: anywhere; }
+.meta { color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.empty { text-align: center; color: var(--muted); padding: 26px 12px; border: 1px dashed var(--line); border-radius: 14px; background: var(--surface); }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stats.three { grid-template-columns: repeat(3, 1fr); }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.stat .l { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.stat .v { font-weight: 700; font-size: 1.12rem; margin-top: 2px; overflow-wrap: anywhere; }
+.stats.three .v { font-size: 0.98rem; }
+.stat.hot .v { color: var(--bad); }
+.stat.good .v { color: var(--ok); }
+
+.pill { font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; background: color-mix(in srgb, var(--muted) 16%, transparent); color: var(--muted); }
+.pill.bad { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
+.pill.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.pill.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.acc { background: var(--soft); color: var(--accent); }
+.bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.figs { display: flex; justify-content: space-between; gap: 10px; font-size: 0.85rem; flex-wrap: wrap; }
+.figs b { font-weight: 600; }
+
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 14px; font-weight: 600; font-size: 0.9rem; min-height: 42px; text-decoration: none; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.grow { flex: 1; }
+.btn.danger { color: var(--bad); }
+.btn.small { min-height: 34px; padding: 5px 10px; font-size: 0.8rem; }
+.btn.wa { background: #1FA855; border-color: #1FA855; color: #fff; }
+
+.item { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-decoration: none; color: var(--fg); min-width: 0; }
+.item > .grow { flex: 1; min-width: 0; }
+.av { width: 46px; height: 46px; border-radius: 50%; background: var(--soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; flex: none; overflow: hidden; }
+.av img { width: 100%; height: 100%; object-fit: cover; }
+.av.big { width: 72px; height: 72px; font-size: 1.5rem; }
+.amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.amt.in { color: var(--ok); }
+.amt.out { color: var(--warn); }
+
+.search { display: flex; gap: 8px; }
+.search input { flex: 1; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 0.9rem; }
+.kv > span:nth-child(odd) { color: var(--muted); }
+.kv > span:nth-child(even) { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
+.thumb { width: 108px; height: 72px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); overflow: hidden; padding: 0; position: relative; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 0.68rem; background: rgba(0,0,0,0.55); color: #fff; padding: 1px 6px; }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table.led { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.82rem; }
+table.led th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--field); padding: 8px; white-space: nowrap; }
+table.led td { padding: 8px; border-top: 1px solid var(--line); vertical-align: top; }
+table.led td.r, table.led th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.led td:nth-child(3) { white-space: nowrap; }
+table.led td:nth-child(2) { min-width: 130px; }
+table.led tr.click { cursor: pointer; }
+table.led tr.click:active { background: var(--soft); }
+table.led td.dr { color: var(--warn); }
+table.led td.cr { color: var(--ok); }
+table.led tfoot td { font-weight: 700; background: var(--field); }
+details.card > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+details.card > summary::-webkit-details-marker { display: none; }
+.sch { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 8px; align-items: center; font-size: 0.84rem; padding: 7px 0; border-top: 1px solid var(--line); }
+
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line); z-index: 20; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+nav.tabs > div { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tab { background: none; border: 0; border-radius: 10px; padding: 6px 2px; font-weight: 600; font-size: 0.72rem; color: var(--muted); min-height: 50px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; }
+.tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab[aria-current="page"] { color: var(--accent); background: var(--soft); }
+
+#scrim { position: fixed; inset: 0; background: rgba(5, 12, 18, 0.58); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--surface); width: 100%; max-width: 640px; max-height: 94%; overflow-y: auto; border-radius: 18px 18px 0 0; padding-top: 10px; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+.grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 12px; }
+form { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+input:not([type="radio"]):not([type="file"]), select, textarea { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 1rem; width: 100%; min-width: 0; color: var(--fg); }
+textarea { min-height: 76px; resize: vertical; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.seg label { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 4px; text-align: center; font-weight: 600; color: var(--fg); cursor: pointer; flex-direction: row; justify-content: center; font-size: 0.85rem; }
+.seg input { position: absolute; opacity: 0; width: 0; height: 0; }
+.seg label:has(input:checked) { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.help { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.err { font-size: 0.82rem; color: var(--bad); margin: 0; min-height: 1em; }
+.totalbox { background: var(--soft); border-radius: 12px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.totalbox b { font-size: 1.15rem; color: var(--accent); }
+.photoslot { display: flex; gap: 12px; align-items: center; }
+.photoslot .pv { width: 84px; height: 60px; border-radius: 10px; background: var(--field); border: 1px dashed var(--line); display: grid; place-items: center; font-size: 0.7rem; color: var(--muted); overflow: hidden; flex: none; text-align: center; }
+.photoslot .pv img { width: 100%; height: 100%; object-fit: cover; }
+.photoslot .pv.round { border-radius: 50%; width: 60px; }
+.filebtn { position: relative; overflow: hidden; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.banner { background: var(--soft); border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 0.85rem; }
+.banner > span { min-width: 0; }
+.zoom { width: 100%; border-radius: 12px; display: block; }
+
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); border-radius: 12px; padding: 10px 14px; z-index: 80; max-width: min(92vw, 520px); display: flex; gap: 12px; align-items: center; font-size: 0.88rem; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+#toast a { color: #7FE0B8; font-weight: 700; }
+#lock { position: fixed; inset: 0; z-index: 100; background: var(--brand); color: var(--brand-fg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+#lock input { width: 190px; text-align: center; font-size: 1.6rem; letter-spacing: 0.5em; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); color: #fff; border-radius: 12px; padding: 10px; }
+#lock .err { color: #FFB4AE; }
+
+#print { display: none; }
+@media print {
+  body > *:not(#print) { display: none !important; }
+  body { background: #fff !important; padding: 0 !important; }
+  #print { display: block; color: #111; background: #fff; font-family: Arial, Helvetica, sans-serif; font-size: 12px; padding: 8mm; }
+  #print table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  #print th, #print td { border: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: top; }
+  #print th { background: #eee; }
+  #print td.r, #print th.r { text-align: right; }
+  #print .st-head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #111; padding-bottom: 8px; }
+  #print .st-head img { height: 48px; width: auto; }
+  #print .st-co { font-size: 18px; font-weight: 700; }
+  #print .st-date { margin-left: auto; text-align: right; }
+  #print .st-kv td { border: 0; padding: 2px 6px 2px 0; }
+  #print .st-sign { display: flex; justify-content: space-between; margin-top: 60px; }
+  #print .st-sign span { border-top: 1px solid #111; padding-top: 4px; min-width: 150px; text-align: center; }
+}
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width 0.3s ease; } }
+</style>
+</head>
+<body>
+<header class="top pad"><div class="top-in" id="topin"></div></header>
+<main class="pad" id="app"></main>
+<nav class="tabs" aria-label="Sections"><div class="pad" id="tabs" style="max-width:640px"></div></nav>
+<div id="scrim" hidden><div class="sheet pad" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div id="toast" hidden></div>
+<div id="lock" hidden>
+  <div class="logo" style="width:64px;height:64px;font-size:1.6rem">PK</div>
+  <h1 style="font-size:1.3rem">Plot Khata</h1>
+  <p style="margin:0;opacity:.8">4 number ka PIN dalen</p>
+  <input id="lock-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN">
+  <p class="err" id="lock-err"></p>
+</div>
+<div id="print"></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'plotkhata.v2', OLD = 'plotkhata.v1';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var pad = function (n, w) { return String(n).padStart(w || 2, '0'); };
+  var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var today = function () { return iso(new Date()); };
+  var uid = function () { return Math.random().toString(36).slice(2, 10); };
+  var parts = function (s) { return s.split('-').map(Number); };
+  var money = function (n) { return 'Rs ' + Math.round(n || 0).toLocaleString('en-IN'); };
+  var dshow = function (s) { if (!s) return '-'; var p = parts(s); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  var addDays = function (s, n) { var p = parts(s); return iso(new Date(p[0], p[1] - 1, p[2] + n)); };
+  var addMonths = function (s, n) { var p = parts(s); var m = p[1] - 1 + n; var y = p[0] + Math.floor(m / 12); m = ((m % 12) + 12) % 12; var last = new Date(y, m + 1, 0).getDate(); return iso(new Date(y, m, Math.min(p[2], last))); };
+  var daysBetween = function (a, b) { var x = parts(a), y = parts(b); return Math.round((new Date(y[0], y[1] - 1, y[2]) - new Date(x[0], x[1] - 1, x[2])) / 86400000); };
+  var sum = function (arr, f) { return arr.reduce(function (t, x) { return t + f(x); }, 0); };
+  var num = function (v) { var n = parseFloat(v); return isFinite(n) ? n : 0; };
+  var initials = function (n) { var w = String(n || '?').trim().split(/\s+/); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : '')).toUpperCase(); };
+  var TYPE = { advance: 'Advance', qist: 'Qist', other: 'Doosri payment' };
+  var STYPE = { cash: 'Cash sale', udhaar: 'Udhaar sale', wasooli: 'Wasooli' };
+
+  /* ---------- photos (IndexedDB) ---------- */
+  var idb = null, mem = {}, pcache = {};
+  function idbOpen() {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open('plotkhata-photos', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('p'); };
+        r.onsuccess = function () { idb = r.result; res(); };
+        r.onerror = function () { res(); };
+      } catch (e) { res(); }
+    });
+  }
+  function photoPut(id, data) {
+    pcache[id] = data;
+    return new Promise(function (res) {
+      if (!idb) { mem[id] = data; return res(); }
+      try { var t = idb.transaction('p', 'readwrite'); t.objectStore('p').put(data, id); t.oncomplete = res; t.onerror = res; } catch (e) { mem[id] = data; res(); }
+    });
+  }
+  function photoGet(id) {
+    if (!id) return Promise.resolve('');
+    if (pcache[id]) return Promise.resolve(pcache[id]);
+    return new Promise(function (res) {
+      if (!idb) return res(mem[id] || '');
+      try { var q = idb.transaction('p').objectStore('p').get(id); q.onsuccess = function () { if (q.result) pcache[id] = q.result; res(q.result || ''); }; q.onerror = function () { res(''); }; } catch (e) { res(''); }
+    });
+  }
+  function photoDel(id) {
+    if (!id) return Promise.resolve();
+    delete pcache[id]; delete mem[id];
+    return new Promise(function (res) {
+      if (!idb) return res();
+      try { var t = idb.transaction('p', 'readwrite'); t.objectStore('p').delete(id); t.oncomplete = res; t.onerror = res; } catch (e) { res(); }
+    });
+  }
+  function hydrate(root) {
+    $$('img[data-pid]', root).forEach(function (img) {
+      photoGet(img.getAttribute('data-pid')).then(function (d) { if (d) img.src = d; });
+    });
+  }
+  function resizePhoto(file, max) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var s = Math.min(1, max / Math.max(im.width, im.height));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          res(c.toDataURL('image/jpeg', 0.78));
+        };
+        im.onerror = rej; im.src = fr.result;
+      };
+      fr.onerror = rej; fr.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- data ---------- */
+  function blank() { return { v: 2, settings: { name: '', logo: '', pin: '', rc: 1 }, clients: [], plots: [], ledger: [] }; }
+  function rcNo(d) { var n = d.settings.rc++; return 'R-' + pad(n, 4); }
+  function seed() {
+    var d = blank(), t = today();
+    var c1 = { id: uid(), sample: true, name: 'Muhammad Aslam', rel: 'S/O', relName: 'Ghulam Rasool', cnic: '32101-1234567-1', phone: '0300 1234567', phone2: '', address: 'Mohallah Islam Pura, Rajanpur', note: '', photo: '', cf: '', cb: '' };
+    var c2 = { id: uid(), sample: true, name: 'Rukhsana Bibi', rel: 'W/O', relName: 'Abdul Ghaffar', cnic: '32102-7654321-4', phone: '0321 7654321', phone2: '', address: 'Basti Malik, Rajanpur', note: '', photo: '', cf: '', cb: '' };
+    var c3 = { id: uid(), sample: true, name: 'Imran Hussain', rel: 'S/O', relName: 'Fida Hussain', cnic: '32103-1112223-5', phone: '0333 1112223', phone2: '', address: 'Jampur Road, Rajanpur', note: 'Do plots', photo: '', cf: '', cb: '' };
+    d.clients.push(c1, c2, c3);
+    function mk(c, no, marla, rate, mode, booked, adv, qist, start, qists) {
+      var p = { id: uid(), sample: true, cid: c.id, no: no, block: '', marla: marla, rate: rate, mode: mode, booked: booked, qist: qist || 0, start: start || '', note: '', pays: [] };
+      if (adv) p.pays.push({ id: uid(), d: booked, a: adv, t: 'advance', m: 'Cash', n: '', r: rcNo(d), ts: Date.now() });
+      (qists || []).forEach(function (q) { p.pays.push({ id: uid(), d: q[0], a: q[1], t: q[2] || 'qist', m: 'Cash', n: '', r: rcNo(d), ts: Date.now() }); });
+      d.plots.push(p);
+    }
+    mk(c1, 'A-114', 5, 300000, 'qist', addMonths(t, -4), 300000, 50000, addMonths(t, -3), [[addMonths(t, -3), 50000], [addMonths(t, -2), 50000], [addMonths(t, -1), 50000]]);
+    mk(c2, 'B-27', 3.5, 250000, 'qist', addMonths(t, -3), 175000, 35000, addMonths(t, -2), [[addMonths(t, -2), 35000]]);
+    mk(c3, 'C-9', 5, 320000, 'cash', addDays(t, -40), 0, 0, '', [[addDays(t, -40), 600000, 'other'], [addDays(t, -12), 400000, 'other']]);
+    mk(c3, 'D-3', 4, 280000, 'qist', addDays(t, -10), 280000, 40000, addDays(t, 20), []);
+    d.ledger.push(
+      { id: uid(), sample: true, d: addDays(t, -3), type: 'udhaar', party: 'Chaudhry Traders', a: 45000, n: 'Maal udhaar' },
+      { id: uid(), sample: true, d: addDays(t, -1), type: 'wasooli', party: 'Chaudhry Traders', a: 20000, n: '' },
+      { id: uid(), sample: true, d: t, type: 'cash', party: '', a: 18500, n: 'Counter sale' },
+      { id: uid(), sample: true, d: t, type: 'udhaar', party: 'Ali Store', a: 32000, n: '' });
+    return d;
+  }
+  function migrate() {
+    try {
+      var r = localStorage.getItem(OLD); if (!r) return null;
+      var o = JSON.parse(r);
+      var plots = (o.plots || []).filter(function (p) { return !p.sample; });
+      var led = (o.ledger || []).filter(function (e) { return !e.sample; });
+      if (!plots.length && !led.length) return null;
+      var d = blank();
+      plots.forEach(function (p) {
+        var c = { id: uid(), name: p.client || 'Client', rel: 'S/O', relName: '', cnic: '', phone: p.phone || '', phone2: '', address: '', note: 'v1 se aaya', photo: '', cf: '', cb: '' };
+        d.clients.push(c);
+        var np = { id: uid(), cid: c.id, no: p.plot || '-', block: '', marla: 1, rate: p.total || 0, mode: 'qist', booked: (p.pays[0] && p.pays[0].d) || today(), qist: p.qist || 0, start: p.due || today(), note: '', pays: [] };
+        (p.pays || []).forEach(function (x) { np.pays.push({ id: uid(), d: x.d, a: x.a, t: x.n === 'Advance' ? 'advance' : 'qist', m: 'Cash', n: '', r: rcNo(d), ts: Date.now() }); });
+        d.plots.push(np);
+      });
+      d.ledger = led;
+      return d;
+    } catch (e) { return null; }
+  }
+  var db;
+  function load() {
+    try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && Array.isArray(o.clients) && Array.isArray(o.plots)) { o.settings = o.settings || {}; if (!o.settings.rc) o.settings.rc = 1; o.ledger = o.ledger || []; return o; } } } catch (e) {}
+    return migrate() || seed();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Data save nahi ho saka. Backup le len.'); } }
+
+  /* ---------- calculations ---------- */
+  var plotTotal = function (p) { return Math.round((p.marla || 0) * (p.rate || 0)); };
+  function stats(p) {
+    var total = plotTotal(p), paid = sum(p.pays, function (x) { return x.a; });
+    var adv = sum(p.pays.filter(function (x) { return x.t === 'advance'; }), function (x) { return x.a; });
+    var s = { total: total, paid: paid, bal: total - paid, adv: adv, sched: [], overdue: 0, late: 0, todayDue: 0, next: null, lateFrom: '', done: total - paid <= 0 };
+    if (p.mode === 'qist' && p.qist > 0 && p.start) {
+      var net = Math.max(0, total - adv), n = Math.ceil(net / p.qist), rem = Math.max(0, paid - adv), t = today();
+      for (var i = 0; i < n; i++) {
+        var amt = i < n - 1 ? p.qist : net - p.qist * (n - 1);
+        var d = addMonths(p.start, i), got = Math.min(rem, amt); rem -= got;
+        var st = got >= amt ? 'paid' : d < t ? 'late' : d === t ? 'today' : 'upcoming';
+        s.sched.push({ i: i + 1, d: d, amt: amt, got: got, st: st });
+        if (got < amt) {
+          if (!s.next) s.next = { d: d, amt: amt - got };
+          if (d < t) { s.overdue += amt - got; if (!s.lateFrom) s.lateFrom = d; }
+          else if (d === t) s.todayDue += amt - got;
+        }
+      }
+      if (s.lateFrom) s.late = daysBetween(s.lateFrom, t);
+    }
+    return s;
+  }
+  function clientStats(c) {
+    var ps = db.plots.filter(function (p) { return p.cid === c.id; });
+    var r = { plots: ps, n: ps.length, total: 0, paid: 0, bal: 0, overdue: 0, late: 0 };
+    ps.forEach(function (p) { var s = stats(p); r.total += s.total; r.paid += s.paid; r.bal += s.bal; r.overdue += s.overdue; r.late = Math.max(r.late, s.late); });
+    return r;
+  }
+  function ledgerRows(p) {
+    var total = plotTotal(p), bal = total;
+    var rows = [{ d: p.booked || '', txt: 'Plot ki qeemat: ' + p.marla + ' marla x ' + Math.round(p.rate || 0).toLocaleString('en-IN'), r: '', dr: total, cr: 0, bal: bal }];
+    p.pays.slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.ts || 0) - (b.ts || 0); }).forEach(function (x) {
+      bal -= x.a;
+      rows.push({ id: x.id, d: x.d, txt: TYPE[x.t] + (x.m && x.m !== 'Cash' ? ' (' + x.m + ')' : '') + (x.n ? ' - ' + x.n : ''), r: x.r || '', dr: 0, cr: x.a, bal: bal });
+    });
+    return rows;
+  }
+  var company = function () { return (db.settings.name || '').trim() || 'Plot Khata'; };
+  function waNum(ph) { var d = String(ph || '').replace(/\D/g, ''); if (!d) return ''; if (d.indexOf('92') === 0) return d; if (d.charAt(0) === '0') return '92' + d.slice(1); return '92' + d; }
+  function waLink(ph, msg) { return 'https://wa.me/' + waNum(ph) + '?text=' + encodeURIComponent(msg); }
+  function relLine(c) { return c.relName ? (c.rel || 'S/O') + ' ' + c.relName : ''; }
+  function receiptMsg(p, c, x) {
+    var s = stats(p);
+    return '*Rasid ' + (x.r || '') + '*\n' + company() + '\n\nClient: ' + c.name + '\nPlot: ' + p.no + '\nRaqam: ' + money(x.a) + ' (' + TYPE[x.t] + ')\nTareekh: ' + dshow(x.d) + '\n\nKul wasool: ' + money(s.paid) + '\nBaqaya: ' + money(s.bal) + '\n\nShukriya.';
+  }
+  function reminderMsg(p, c) {
+    var s = stats(p), due = s.overdue + s.todayDue || (s.next ? s.next.amt : s.bal);
+    var when = s.late ? (s.late + ' din se due hai') : (s.next ? dshow(s.next.d) + ' ko due hai' : '');
+    return 'Assalam o Alaikum ' + c.name + ' sahib,\nPlot ' + p.no + ' ki qist ' + money(due) + ' ' + when + '.\nKul baqaya: ' + money(s.bal) + '.\nMeherbani kar ke ada kar den.\n\n- ' + company();
+  }
+  function maskCnic(v) { var d = v.replace(/\D/g, '').slice(0, 13), o = d.slice(0, 5); if (d.length > 5) o += '-' + d.slice(5, 12); if (d.length > 12) o += '-' + d.slice(12); return o; }
+
+  /* ---------- ui helpers ---------- */
+  var ICON = {
+    home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3-6 7-6s7 2.4 7 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c3 .2 5 2 5 5"/>',
+    book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 8h7M8 12h7"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    back: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  var ui = { cf: 'all', q: '' };
+  var findC = function (id) { return db.clients.filter(function (c) { return c.id === id; })[0]; };
+  var findP = function (id) { return db.plots.filter(function (p) { return p.id === id; })[0]; };
+  var hasSample = function () { return db.clients.some(function (c) { return c.sample; }) || db.ledger.some(function (e) { return e.sample; }); };
+  function route() { var h = location.hash.replace(/^#\/?/, '').split('/'); return { n: h[0] || 'home', id: h[1] || '' }; }
+  function go(h) { if (location.hash === h) render(); else location.hash = h; }
+  var toastT;
+  function toast(html, ms) { var t = $('#toast'); t.innerHTML = html; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, ms || 3500); }
+  function openSheet(html) { $('#sheetBody').innerHTML = html; $('#scrim').hidden = false; hydrate($('#sheetBody')); $('.sheet').scrollTop = 0; }
+  function closeSheet() { $('#scrim').hidden = true; $('#sheetBody').innerHTML = ''; }
+  function avatar(c, big) {
+    return '<span class="av' + (big ? ' big' : '') + '">' + (c.photo ? '<img alt="" data-pid="' + esc(c.photo) + '">' : esc(initials(c.name))) + '</span>';
+  }
+  function statusPill(p, s) {
+    if (s.done) return '<span class="pill ok">Mukammal</span>';
+    if (s.overdue > 0) return '<span class="pill bad">' + s.late + ' din late</span>';
+    if (s.todayDue > 0) return '<span class="pill warn">Aaj qist hai</span>';
+    if (p.mode === 'cash') return '<span class="pill acc">Cash</span>';
+    if (s.next) { var df = daysBetween(today(), s.next.d); return df <= 7 ? '<span class="pill warn">' + df + ' din mein</span>' : '<span class="pill">' + dshow(s.next.d) + '</span>'; }
+    return '';
+  }
+  function progress(s) { var pct = s.total ? Math.max(0, Math.min(100, Math.round(s.paid / s.total * 100))) : 0; return '<div class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div><div class="figs num"><span>Wasool <b>' + money(s.paid) + '</b></span><span>Baqaya <b>' + money(s.bal) + '</b></span><span>' + pct + '%</span></div>'; }
+  function banner() { return hasSample() ? '<div class="banner"><span>Ye namuna data hai. Apna data dalne se pehle hata dein.</span><button class="btn small" data-act="clear-sample" type="button">Hata do</button></div>' : ''; }
+
+  function topbar(title, back) {
+    var left = back
+      ? '<a class="backbtn" href="' + back + '" aria-label="Wapis"><svg viewBox="0 0 24 24">' + ICON.back + '</svg></a>'
+      : '<span class="logo">' + (db.settings.logo ? '<img alt="" data-pid="' + esc(db.settings.logo) + '">' : esc(initials(company()))) + '</span>';
+    return left + '<div class="tt"><div class="co">' + esc(company()) + '</div><h1>' + esc(title) + '</h1></div>';
+  }
+  function tabs(active) {
+    var T = [['home', 'Home', '#/home', ICON.home], ['clients', 'Clients', '#/clients', ICON.users], ['sales', 'Sale', '#/sales', ICON.book], ['more', 'Settings', '#/more', ICON.gear]];
+    return T.map(function (t) { return '<a class="tab" href="' + t[2] + '"' + (t[0] === active ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24">' + t[3] + '</svg>' + t[1] + '</a>'; }).join('');
+  }
+
+  /* ---------- screens ---------- */
+  function dueRow(p, c, s) {
+    var amt = s.overdue + s.todayDue || (s.next ? s.next.amt : 0);
+    var line = s.overdue > 0 ? s.late + ' din late' : (s.next ? dshow(s.next.d) : '');
+    return '<div class="card" style="padding:12px;gap:10px"><a class="row" href="#/plot/' + p.id + '" style="text-decoration:none;color:inherit"><div><div class="title">' + esc(c.name) + '</div><div class="meta">Plot ' + esc(p.no) + ' &middot; ' + line + '</div></div><span class="amt ' + (s.overdue > 0 ? 'out' : '') + '">' + money(amt) + '</span></a>' +
+      '<div class="btns">' + (c.phone ? '<a class="btn small" href="tel:' + esc(c.phone.replace(/\s/g, '')) + '">Call</a><a class="btn small wa" target="_blank" rel="noopener" href="' + esc(waLink(c.phone, reminderMsg(p, c))) + '">WhatsApp yaad-dehani</a>' : '') +
+      '<button class="btn small primary" data-act="pay" data-id="' + p.id + '" type="button">Qist wasool</button></div></div>';
+  }
+  function renderHome() {
+    var totals = { n: db.clients.length, p: db.plots.length, total: 0, paid: 0, month: 0 };
+    var ym = today().slice(0, 7), late = [], soon = [], t = today();
+    db.plots.forEach(function (p) {
+      var s = stats(p), c = findC(p.cid); if (!c) return;
+      totals.total += s.total; totals.paid += s.paid;
+      p.pays.forEach(function (x) { if (x.d.slice(0, 7) === ym) totals.month += x.a; });
+      if (s.overdue > 0) late.push({ p: p, c: c, s: s });
+      else if (!s.done && s.next && daysBetween(t, s.next.d) >= 0 && daysBetween(t, s.next.d) <= 7) soon.push({ p: p, c: c, s: s });
+    });
+    late.sort(function (a, b) { return b.s.late - a.s.late; });
+    soon.sort(function (a, b) { return a.s.next.d < b.s.next.d ? -1 : 1; });
+    return banner() +
+      '<div class="stats"><div class="stat"><div class="l">Clients / Plots</div><div class="v num">' + totals.n + ' / ' + totals.p + '</div></div>' +
+      '<div class="stat"><div class="l">Kul qeemat</div><div class="v num">' + money(totals.total) + '</div></div>' +
+      '<div class="stat good"><div class="l">Kul wasool</div><div class="v num">' + money(totals.paid) + '</div></div>' +
+      '<div class="stat' + (totals.total - totals.paid > 0 ? '' : '') + '"><div class="l">Kul baqaya</div><div class="v num">' + money(totals.total - totals.paid) + '</div></div></div>' +
+      '<div class="stat good"><div class="l">Is mahine wasooli</div><div class="v num">' + money(totals.month) + '</div></div>' +
+      '<div class="list"><h2>Late qiston ' + (late.length ? '<span class="pill bad">' + late.length + '</span>' : '') + '</h2>' + (late.length ? late.map(function (x) { return dueRow(x.p, x.c, x.s); }).join('') : '<div class="empty">Koi late qist nahi.</div>') + '</div>' +
+      '<div class="list"><h2>Agle 7 din ki qiston</h2>' + (soon.length ? soon.map(function (x) { return dueRow(x.p, x.c, x.s); }).join('') : '<div class="empty">Agle 7 din mein koi qist nahi.</div>') + '</div>';
+  }
+  function clientItem(c) {
+    var cs = clientStats(c);
+    return '<a class="item" href="#/client/' + c.id + '">' + avatar(c) + '<div class="grow"><div class="title">' + esc(c.name) + '</div><div class="meta">' + esc(relLine(c) || c.phone || '') + ' &middot; ' + cs.n + ' plot' + (cs.n === 1 ? '' : 's') + '</div></div>' +
+      '<div style="text-align:right"><div class="amt num">' + money(cs.bal) + '</div>' + (cs.overdue > 0 ? '<span class="pill bad">' + cs.late + ' din late</span>' : '<span class="meta">baqaya</span>') + '</div></a>';
+  }
+  function clientListHtml() {
+    var q = ui.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+    var L = db.clients.filter(function (c) {
+      var cs = clientStats(c);
+      if (ui.cf === 'late' && !(cs.overdue > 0)) return false;
+      if (ui.cf === 'bal' && !(cs.bal > 0)) return false;
+      if (!q) return true;
+      var hay = (c.name + ' ' + (c.relName || '') + ' ' + c.address + ' ' + cs.plots.map(function (p) { return p.no; }).join(' ')).toLowerCase();
+      return hay.indexOf(q) > -1 || (qd && ((c.cnic || '').replace(/\D/g, '').indexOf(qd) > -1 || (c.phone || '').replace(/\D/g, '').indexOf(qd) > -1));
+    }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return L.length ? L.map(clientItem).join('') : '<div class="empty">' + (db.clients.length ? 'Koi client nahi mila.' : 'Abhi koi client nahi. Upar "+ Naya client" dabayen.') + '</div>';
+  }
+  function renderClients() {
+    var chip = function (k, t) { return '<button class="chip" type="button" data-act="cf" data-k="' + k + '" aria-pressed="' + (ui.cf === k) + '">' + t + '</button>'; };
+    return banner() + '<div class="search"><input id="q" type="search" placeholder="Naam, CNIC, phone ya plot number" value="' + esc(ui.q) + '" aria-label="Search"><button class="btn primary" data-act="new-client" type="button">+ Naya</button></div>' +
+      '<div class="chips">' + chip('all', 'Sab') + chip('late', 'Late qist') + chip('bal', 'Baqaya wale') + '</div>' +
+      '<div class="list" id="clist">' + clientListHtml() + '</div>';
+  }
+  function plotCard(p) {
+    var s = stats(p);
+    return '<a class="card" href="#/plot/' + p.id + '" style="text-decoration:none;color:inherit"><div class="row"><div><div class="title">Plot ' + esc(p.no) + (p.block ? ' &middot; ' + esc(p.block) : '') + '</div><div class="meta">' + p.marla + ' marla &middot; ' + money(p.rate) + '/marla &middot; ' + (p.mode === 'cash' ? 'Cash' : 'Qiston par') + '</div></div>' + statusPill(p, s) + '</div>' + progress(s) + '</a>';
+  }
+  function thumb(id, label) { return id ? '<button type="button" class="thumb" data-act="zoom" data-pid="' + esc(id) + '"><img alt="' + label + '" data-pid="' + esc(id) + '"><span>' + label + '</span></button>' : ''; }
+  function renderClient(id) {
+    var c = findC(id); if (!c) { go('#/clients'); return ''; }
+    var cs = clientStats(c);
+    var rows = [['CNIC', c.cnic], ['Phone', c.phone ? '<a href="tel:' + esc(c.phone.replace(/\s/g, '')) + '">' + esc(c.phone) + '</a>' : ''], ['Phone 2', c.phone2], ['Address', c.address], ['Note', c.note]].filter(function (r) { return r[1]; });
+    return '<div class="card"><div class="row" style="align-items:center;justify-content:flex-start;gap:14px">' + avatar(c, true) + '<div><h2>' + esc(c.name) + '</h2><div class="meta">' + esc(relLine(c)) + '</div></div></div>' +
+      (rows.length ? '<div class="kv">' + rows.map(function (r) { return '<span>' + r[0] + '</span><span>' + (r[0] === 'Phone' ? r[1] : esc(r[1])) + '</span>'; }).join('') + '</div>' : '') +
+      ((c.cf || c.cb) ? '<div class="thumbs">' + thumb(c.cf, 'CNIC aage') + thumb(c.cb, 'CNIC peeche') + '</div>' : '') +
+      '<div class="btns"><button class="btn grow" data-act="edit-client" data-id="' + c.id + '" type="button">Edit</button>' + (c.phone ? '<a class="btn grow wa" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + waNum(c.phone)) + '">WhatsApp</a>' : '') + '</div></div>' +
+      '<div class="stats three"><div class="stat"><div class="l">Kul qeemat</div><div class="v num">' + money(cs.total) + '</div></div><div class="stat good"><div class="l">Wasool</div><div class="v num">' + money(cs.paid) + '</div></div><div class="stat' + (cs.overdue > 0 ? ' hot' : '') + '"><div class="l">Baqaya</div><div class="v num">' + money(cs.bal) + '</div></div></div>' +
+      '<div class="row" style="align-items:center"><h2>Plots (' + cs.n + ')</h2><button class="btn primary small" data-act="new-plot" data-id="' + c.id + '" type="button">+ Naya plot</button></div>' +
+      '<div class="list">' + (cs.plots.length ? cs.plots.map(plotCard).join('') : '<div class="empty">Is client ka abhi koi plot nahi.</div>') + '</div>' +
+      '<button class="btn danger" data-act="del-client" data-id="' + c.id + '" type="button">Client hatao</button>';
+  }
+  function renderPlot(id) {
+    var p = findP(id); if (!p) { go('#/clients'); return ''; }
+    var c = findC(p.cid) || { name: '?' }, s = stats(p), rows = ledgerRows(p);
+    var totDr = sum(rows, function (r) { return r.dr; }), totCr = sum(rows, function (r) { return r.cr; });
+    var led = rows.map(function (r, i) {
+      return '<tr' + (r.id ? ' class="click" data-act="pay-edit" data-id="' + r.id + '" data-pid="' + p.id + '"' : '') + '><td class="num" style="white-space:nowrap">' + dshow(r.d) + '</td><td>' + esc(r.txt) + '</td><td>' + esc(r.r) + '</td><td class="r dr">' + (r.dr ? money(r.dr) : '') + '</td><td class="r cr">' + (r.cr ? money(r.cr) : '') + '</td><td class="r">' + money(r.bal) + '</td></tr>';
+    }).join('');
+    var sch = s.sched.map(function (x) {
+      var lab = x.st === 'paid' ? '<span class="pill ok">Ada</span>' : x.st === 'late' ? '<span class="pill bad">Late</span>' : x.st === 'today' ? '<span class="pill warn">Aaj</span>' : '<span class="pill">Aane wali</span>';
+      return '<div class="sch num"><span class="meta">#' + x.i + '</span><span>' + dshow(x.d) + '</span><span>' + money(x.amt) + (x.got > 0 && x.got < x.amt ? ' <span class="meta">(' + money(x.got) + ' ada)</span>' : '') + '</span>' + lab + '</div>';
+    }).join('');
+    var kv = [['Client', '<a href="#/client/' + c.id + '">' + esc(c.name) + '</a>'], ['Size', p.marla + ' marla'], ['Rate per marla', money(p.rate)], ['Kul qeemat', money(s.total)], ['Advance', money(s.adv)], ['Wasool', money(s.paid)], ['Baqaya', money(s.bal)]];
+    if (p.mode === 'qist') { kv.push(['Mahana qist', money(p.qist)]); kv.push(['Agli qist', s.done ? '-' : (s.next ? dshow(s.next.d) : '-')]); if (s.overdue > 0) kv.push(['Late raqam', money(s.overdue)]); }
+    return '<div class="card"><div class="row"><div><h2>Plot ' + esc(p.no) + (p.block ? ' &middot; ' + esc(p.block) : '') + '</h2><div class="meta">' + (p.mode === 'cash' ? 'Cash' : 'Qiston par') + ' &middot; Booking ' + dshow(p.booked) + '</div></div>' + statusPill(p, s) + '</div>' + progress(s) +
+      '<div class="kv num">' + kv.map(function (r) { return '<span>' + r[0] + '</span><span>' + r[1] + '</span>'; }).join('') + '</div>' +
+      (p.note ? '<p class="help">' + esc(p.note) + '</p>' : '') +
+      '<div class="btns">' + (s.done ? '' : '<button class="btn primary grow" data-act="pay" data-id="' + p.id + '" type="button">Qist / payment wasool</button>') + '<button class="btn grow" data-act="statement" data-id="' + p.id + '" type="button">Statement print</button></div>' +
+      '<div class="btns">' + (c.phone ? '<a class="btn wa grow" target="_blank" rel="noopener" href="' + esc(waLink(c.phone, reminderMsg(p, c))) + '">WhatsApp yaad-dehani</a>' : '') + '<button class="btn grow" data-act="edit-plot" data-id="' + p.id + '" type="button">Plot edit</button></div></div>' +
+      '<div><h2 style="margin-bottom:8px">Ledger</h2><div class="tablewrap"><table class="led"><thead><tr><th>Tareekh</th><th>Tafseel</th><th>Rasid</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Baqaya</th></tr></thead><tbody>' + led + '</tbody><tfoot><tr><td colspan="3">Total</td><td class="r">' + money(totDr) + '</td><td class="r">' + money(totCr) + '</td><td class="r">' + money(totDr - totCr) + '</td></tr></tfoot></table></div><p class="help" style="margin-top:6px">Kisi payment par tap kar ke edit ya rasid bhejen.</p></div>' +
+      (s.sched.length ? '<details class="card"><summary><span>Qiston ka schedule</span><span class="meta">' + s.sched.length + ' qisten</span></summary><div>' + sch + '</div></details>' : '') +
+      '<button class="btn danger" data-act="del-plot" data-id="' + p.id + '" type="button">Plot hatao</button>';
+  }
+  function renderSales() {
+    var L = db.ledger, t = today();
+    var todaySale = sum(L.filter(function (e) { return e.d === t && e.type !== 'wasooli'; }), function (e) { return e.a; });
+    var todayRec = sum(L.filter(function (e) { return e.d === t && e.type === 'wasooli'; }), function (e) { return e.a; });
+    var map = {};
+    L.forEach(function (e) { if (!e.party) return; if (e.type === 'udhaar') map[e.party] = (map[e.party] || 0) + e.a; if (e.type === 'wasooli') map[e.party] = (map[e.party] || 0) - e.a; });
+    var parties = Object.keys(map).map(function (k) { return { name: k, b: map[k] }; }).filter(function (x) { return x.b > 0; }).sort(function (a, b) { return b.b - a.b; });
+    var out = sum(parties, function (x) { return x.b; });
+    var recent = L.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 40);
+    return banner() + '<div class="row" style="align-items:center"><p class="sub">Rozana sale, udhaar aur wapas aayi raqam.</p><button class="btn primary" data-act="new-sale" type="button">+ Nayi entry</button></div>' +
+      '<div class="stats three"><div class="stat"><div class="l">Aaj sale</div><div class="v num">' + money(todaySale) + '</div></div><div class="stat good"><div class="l">Aaj wasooli</div><div class="v num">' + money(todayRec) + '</div></div><div class="stat' + (out ? ' hot' : '') + '"><div class="l">Kul baqaya</div><div class="v num">' + money(out) + '</div></div></div>' +
+      '<h2>Baqaya parties</h2>' + (parties.length ? '<div class="list">' + parties.map(function (x) { return '<div class="item"><div class="grow"><div class="title">' + esc(x.name) + '</div></div><div class="amt out">' + money(x.b) + '</div></div>'; }).join('') + '</div>' : '<div class="empty">Kisi ka baqaya nahi.</div>') +
+      '<h2>Recent entries</h2>' + (recent.length ? '<div class="list">' + recent.map(function (e) {
+        var cls = e.type === 'wasooli' ? 'in' : e.type === 'udhaar' ? 'out' : '';
+        return '<div class="item"><div class="grow"><div class="title">' + esc(e.party || 'Cash customer') + '</div><div class="meta">' + STYPE[e.type] + ' &middot; ' + dshow(e.d) + (e.n ? ' &middot; ' + esc(e.n) : '') + '</div></div><span class="amt ' + cls + '">' + (e.type === 'wasooli' ? '+' : '') + money(e.a) + '</span><button class="btn small danger" data-act="del-sale" data-id="' + e.id + '" type="button" aria-label="Entry hatao">Hatao</button></div>';
+      }).join('') + '</div>' : '<div class="empty">Abhi koi entry nahi.</div>');
+  }
+  function renderMore() {
+    var s = db.settings;
+    return banner() +
+      '<div class="card"><h2>Company / Office</h2><p class="help">Ye naam aur logo header aur statement par aate hain.</p>' +
+      '<label>Naam<input id="st-name" value="' + esc(s.name) + '" placeholder="e.g. City Garden Housing Scheme"></label>' +
+      '<div class="photoslot"><div class="pv" id="st-logo-pv">' + (s.logo ? '<img alt="" data-pid="' + esc(s.logo) + '">' : 'Logo') + '</div><label class="btn filebtn">Logo chunen<input type="file" accept="image/*" id="st-logo-in"></label>' + (s.logo ? '<button class="btn small danger" type="button" data-act="logo-del">Hatao</button>' : '') + '</div>' +
+      '<div class="btns"><button class="btn primary grow" data-act="save-company" type="button">Save karo</button></div></div>' +
+      '<div class="card"><h2>PIN lock</h2><p class="help">' + (s.pin ? 'PIN lagi hui hai. App kholne par PIN poochi jayegi.' : 'PIN laga kar app ko mehfooz karen.') + '</p><div class="btns"><button class="btn grow" data-act="pin-set" type="button">' + (s.pin ? 'PIN badlo' : 'PIN lagao') + '</button>' + (s.pin ? '<button class="btn grow danger" data-act="pin-off" type="button">PIN hatao</button>' : '') + '</div></div>' +
+      '<div class="card"><h2>Backup</h2><p class="help">Data sirf isi phone mein hai. Backup file mein tasveerain bhi shamil hoti hain. Hafte mein ek baar zaroor len.</p><div class="btns"><button class="btn primary grow" data-act="export" type="button">Backup file download</button><button class="btn grow" data-act="export-share" type="button">Share karo</button></div>' +
+      '<label class="btn filebtn" style="margin-top:4px">Backup wapis lao<input type="file" accept=".json,application/json" id="imp-in"></label><p class="err" id="imp-msg"></p></div>' +
+      '<div class="card"><h2>Data</h2><div class="btns">' + (hasSample() ? '<button class="btn grow" data-act="clear-sample" type="button">Namuna data hatao</button>' : '') + '<button class="btn grow danger" data-act="reset" type="button">Sab data mitao</button></div></div>' +
+      '<p class="help" style="text-align:center">Plot Khata v2</p>';
+  }
+
+  function render() {
+    var r = route(), html = '', title = '', back = '', active = r.n;
+    switch (r.n) {
+      case 'clients': title = 'Clients'; html = renderClients(); break;
+      case 'client': title = 'Client profile'; back = '#/clients'; active = 'clients'; html = renderClient(r.id); break;
+      case 'plot': var pp = findP(r.id); title = pp ? 'Plot ' + pp.no : 'Plot'; back = pp ? '#/client/' + pp.cid : '#/clients'; active = 'clients'; html = renderPlot(r.id); break;
+      case 'sales': title = 'Sale / Wasooli'; html = renderSales(); break;
+      case 'more': title = 'Settings'; html = renderMore(); break;
+      default: active = 'home'; title = 'Home'; html = renderHome();
+    }
+    $('#topin').innerHTML = topbar(title, back);
+    $('#app').innerHTML = html;
+    $('#tabs').innerHTML = tabs(active);
+    hydrate(document);
+  }
+
+  /* ---------- forms ---------- */
+  var draft = {};
+  function slotHtml(k, label, round) {
+    var d = draft[k] || {}, has = d.data || (d.id && !d.removed);
+    return '<div class="photoslot" data-slot="' + k + '"><div class="pv' + (round ? ' round' : '') + '" id="pv-' + k + '">' + (d.data ? '<img alt="" src="' + d.data + '">' : (d.id && !d.removed ? '<img alt="" data-pid="' + esc(d.id) + '">' : 'Photo')) + '</div><label class="btn small filebtn">' + label + '<input type="file" accept="image/*" data-slot="' + k + '"></label>' + (has ? '<button class="btn small danger" type="button" data-act="slot-del" data-k="' + k + '">Hatao</button>' : '') + '</div>';
+  }
+  function refreshSlot(k) {
+    var el = $('[data-slot="' + k + '"]', $('#sheetBody')); if (!el) return;
+    var round = k === 'photo', label = k === 'photo' ? 'Client ki photo' : k === 'cf' ? 'CNIC aage ki photo' : 'CNIC peeche ki photo';
+    var tmp = document.createElement('div'); tmp.innerHTML = slotHtml(k, label, round); el.replaceWith(tmp.firstChild); hydrate($('#sheetBody'));
+  }
+  function clientForm(id) {
+    var c = id ? findC(id) : { name: '', rel: 'S/O', relName: '', cnic: '', phone: '', phone2: '', address: '', note: '', photo: '', cf: '', cb: '' };
+    draft = { photo: { id: c.photo || '' }, cf: { id: c.cf || '' }, cb: { id: c.cb || '' } };
+    openSheet('<form id="f-client" data-id="' + (id || '') + '"><h2>' + (id ? 'Client edit' : 'Naya client') + '</h2>' + slotHtml('photo', 'Client ki photo', true) +
+      '<label>Naam *<input id="cl-name" required value="' + esc(c.name) + '" autocomplete="off"></label>' +
+      '<div class="seg" role="radiogroup" aria-label="Rishta"><label><input type="radio" name="rel" value="S/O"' + (c.rel !== 'W/O' ? ' checked' : '') + '>Walid (S/O)</label><label><input type="radio" name="rel" value="W/O"' + (c.rel === 'W/O' ? ' checked' : '') + '>Shohar (W/O)</label></div>' +
+      '<label>Walid / Shohar ka naam<input id="cl-rel" value="' + esc(c.relName) + '" autocomplete="off"></label>' +
+      '<label>CNIC<input id="cl-cnic" inputmode="numeric" placeholder="xxxxx-xxxxxxx-x" value="' + esc(c.cnic) + '"></label>' +
+      '<div class="two"><label>Phone<input id="cl-phone" inputmode="tel" placeholder="03xx xxxxxxx" value="' + esc(c.phone) + '"></label><label>Phone 2<input id="cl-phone2" inputmode="tel" value="' + esc(c.phone2) + '"></label></div>' +
+      '<label>Address<textarea id="cl-addr">' + esc(c.address) + '</textarea></label>' +
+      '<label>Note<input id="cl-note" value="' + esc(c.note) + '"></label>' +
+      slotHtml('cf', 'CNIC aage ki photo') + slotHtml('cb', 'CNIC peeche ki photo') +
+      '<p class="err" id="cl-err"></p><div class="btns"><button class="btn grow" data-act="close" type="button">Wapis</button><button class="btn primary grow" type="submit">Save karo</button></div></form>');
+  }
+  function plotForm(cid, id) {
+    var p = id ? findP(id) : { no: '', block: '', marla: '', rate: '', mode: 'qist', booked: today(), qist: '', start: addMonths(today(), 1), note: '' };
+    var edit = !!id;
+    openSheet('<form id="f-plot" data-cid="' + cid + '" data-id="' + (id || '') + '"><h2>' + (edit ? 'Plot edit' : 'Naya plot') + '</h2>' +
+      '<div class="two"><label>Plot number *<input id="pl-no" required value="' + esc(p.no) + '"></label><label>Block / Street<input id="pl-block" value="' + esc(p.block) + '"></label></div>' +
+      '<div class="two"><label>Kitne marla *<input id="pl-marla" type="number" inputmode="decimal" step="0.01" min="0.01" required value="' + esc(p.marla) + '"></label><label>Rate per marla (Rs) *<input id="pl-rate" type="number" inputmode="numeric" min="1" required value="' + esc(p.rate) + '"></label></div>' +
+      '<div class="totalbox"><span>Kul qeemat</span><b class="num" id="pl-total">' + money(plotTotal(p)) + '</b></div>' +
+      '<div class="seg" role="radiogroup" aria-label="Payment"><label><input type="radio" name="mode" value="qist"' + (p.mode !== 'cash' ? ' checked' : '') + '>Qiston par</label><label><input type="radio" name="mode" value="cash"' + (p.mode === 'cash' ? ' checked' : '') + '>Cash</label></div>' +
+      '<label>Booking ki tareekh<input id="pl-booked" type="date" required value="' + esc(p.booked) + '"></label>' +
+      (edit ? '' : '<label>Advance (Rs)<input id="pl-adv" type="number" inputmode="numeric" min="0" value="0"></label>') +
+      '<div id="qgrp" class="two"' + (p.mode === 'cash' ? ' hidden' : '') + '><label>Mahana qist (Rs)<input id="pl-qist" type="number" inputmode="numeric" min="0" value="' + esc(p.qist) + '"></label><label>Pehli qist ki tareekh<input id="pl-start" type="date" value="' + esc(p.start) + '"></label></div>' +
+      '<label>Note<input id="pl-note" value="' + esc(p.note) + '"></label>' +
+      '<p class="err" id="pl-err"></p><div class="btns"><button class="btn grow" data-act="close" type="button">Wapis</button><button class="btn primary grow" type="submit">Save karo</button></div></form>');
+  }
+  function payForm(pid, payId) {
+    var p = findP(pid); if (!p) return;
+    var s = stats(p), x = payId ? p.pays.filter(function (y) { return y.id === payId; })[0] : null;
+    var def = x ? x.a : Math.min(s.bal, s.overdue + s.todayDue || (s.next ? s.next.amt : s.bal));
+    var c = findC(p.cid);
+    var t = x ? x.t : (p.mode === 'cash' ? 'other' : 'qist');
+    openSheet('<form id="f-pay" data-pid="' + pid + '" data-id="' + (payId || '') + '"><h2>' + (x ? 'Payment edit' : 'Payment wasool') + '</h2><div class="meta">Plot ' + esc(p.no) + ' &middot; ' + esc(c ? c.name : '') + ' &middot; Baqaya ' + money(s.bal) + (x ? ' &middot; Rasid ' + esc(x.r || '-') : '') + '</div>' +
+      '<div class="two"><label>Raqam (Rs) *<input id="py-a" type="number" inputmode="numeric" min="1" required value="' + esc(def) + '"></label><label>Tareekh *<input id="py-d" type="date" required value="' + esc(x ? x.d : today()) + '"></label></div>' +
+      '<div class="seg" role="radiogroup" aria-label="Qisam"><label><input type="radio" name="pt" value="qist"' + (t === 'qist' ? ' checked' : '') + '>Qist</label><label><input type="radio" name="pt" value="advance"' + (t === 'advance' ? ' checked' : '') + '>Advance</label><label><input type="radio" name="pt" value="other"' + (t === 'other' ? ' checked' : '') + '>Doosri</label></div>' +
+      '<label>Zariya<select id="py-m">' + ['Cash', 'Bank', 'JazzCash', 'Easypaisa', 'Cheque'].map(function (m) { return '<option' + ((x ? x.m : 'Cash') === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
+      '<label>Note<input id="py-n" value="' + esc(x ? x.n : '') + '" placeholder="Optional"></label>' +
+      '<p class="err" id="py-err"></p><div class="btns"><button class="btn grow" data-act="close" type="button">Wapis</button><button class="btn primary grow" type="submit">Save karo</button></div>' +
+      (x ? '<div class="btns">' + (c && c.phone ? '<a class="btn wa grow" target="_blank" rel="noopener" href="' + esc(waLink(c.phone, receiptMsg(p, c, x))) + '">Rasid WhatsApp par</a>' : '') + '<button class="btn danger grow" type="button" data-act="pay-del" data-pid="' + pid + '" data-id="' + payId + '">Payment hatao</button></div>' : '') + '</form>');
+  }
+  function saleForm() {
+    var names = {}; db.ledger.forEach(function (e) { if (e.party) names[e.party] = 1; });
+    openSheet('<form id="f-sale"><h2>Nayi entry</h2>' +
+      '<div class="seg" role="radiogroup" aria-label="Qisam"><label><input type="radio" name="lt" value="cash" checked>Cash sale</label><label><input type="radio" name="lt" value="udhaar">Udhaar sale</label><label><input type="radio" name="lt" value="wasooli">Wasooli</label></div>' +
+      '<label>Party ka naam<input id="lf-party" list="lf-names" autocomplete="off" placeholder="Cash sale mein khali chhor sakte hain"></label><datalist id="lf-names">' + Object.keys(names).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+      '<div class="two"><label>Raqam (Rs)<input id="lf-a" type="number" inputmode="numeric" min="1" required></label><label>Tareekh<input id="lf-d" type="date" required value="' + today() + '"></label></div>' +
+      '<label>Note<input id="lf-n" placeholder="Optional"></label><p class="err" id="lf-err"></p>' +
+      '<div class="btns"><button class="btn grow" data-act="close" type="button">Wapis</button><button class="btn primary grow" type="submit">Save karo</button></div></form>');
+  }
+  function pinForm() {
+    openSheet('<form id="f-pin"><h2>PIN lagao</h2><label>Naya PIN (4 number)<input id="pn-1" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label><label>Dobara likhen<input id="pn-2" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label><p class="err" id="pn-err"></p><div class="btns"><button class="btn grow" data-act="close" type="button">Wapis</button><button class="btn primary grow" type="submit">Save karo</button></div></form>');
+  }
+  function confirmSheet(title, text, act, attrs) {
+    openSheet('<div style="display:flex;flex-direction:column;gap:12px"><h2>' + title + '</h2><p class="help">' + text + '</p><div class="btns"><button class="btn grow" data-act="close" type="button">Nahi</button><button class="btn danger grow" data-act="' + act + '" ' + (attrs || '') + ' type="button">Haan, pakka</button></div></div>');
+  }
+
+  /* ---------- actions: backup, print, pin ---------- */
+  function collectPhotoIds() {
+    var ids = []; db.clients.forEach(function (c) { [c.photo, c.cf, c.cb].forEach(function (i) { if (i) ids.push(i); }); }); if (db.settings.logo) ids.push(db.settings.logo); return ids;
+  }
+  function buildBackup() {
+    var ids = collectPhotoIds();
+    return Promise.all(ids.map(photoGet)).then(function (arr) {
+      var ph = {}; ids.forEach(function (id, i) { if (arr[i]) ph[id] = arr[i]; });
+      return JSON.stringify({ app: 'plotkhata', v: 2, saved: new Date().toISOString(), db: db, photos: ph });
+    });
+  }
+  function exportBackup(share) {
+    buildBackup().then(function (txt) {
+      var name = 'plotkhata-backup-' + today() + '.json';
+      var file; try { file = new File([txt], name, { type: 'application/json' }); } catch (e) { file = null; }
+      if (share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Plot Khata backup' }).catch(function () {});
+        return;
+      }
+      var url = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
+      var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('Backup file download ho gayi.');
+    });
+  }
+  function importBackup(file) {
+    var msg = $('#imp-msg'); if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var o = JSON.parse(fr.result);
+        if (!o || o.app !== 'plotkhata' || !o.db || !Array.isArray(o.db.clients) || !Array.isArray(o.db.plots)) throw new Error('bad');
+        var ids = Object.keys(o.photos || {});
+        Promise.all(ids.map(function (id) { return photoPut(id, o.photos[id]); })).then(function () {
+          db = o.db; db.settings = db.settings || {}; if (!db.settings.rc) db.settings.rc = 1; db.ledger = db.ledger || [];
+          save(); go('#/home'); toast('Backup wapis aa gaya.');
+        });
+      } catch (e) { msg.textContent = 'Ye Plot Khata ki backup file nahi lagti.'; }
+    };
+    fr.readAsText(file);
+  }
+  function printStatement(pid) {
+    var p = findP(pid), c = findC(p.cid) || {}, s = stats(p), rows = ledgerRows(p);
+    photoGet(db.settings.logo).then(function (logo) {
+      var totDr = sum(rows, function (r) { return r.dr; }), totCr = sum(rows, function (r) { return r.cr; });
+      var kv = [['Client', c.name], [c.rel === 'W/O' ? 'W/O' : 'S/O', c.relName], ['CNIC', c.cnic], ['Phone', c.phone], ['Address', c.address], ['Plot', p.no + (p.block ? ' (' + p.block + ')' : '')], ['Size', p.marla + ' marla @ ' + money(p.rate)], ['Kul qeemat', money(s.total)], ['Wasool', money(s.paid)], ['Baqaya', money(s.bal)]];
+      if (p.mode === 'qist') kv.push(['Mahana qist', money(p.qist)]);
+      var h = '<div class="st-head">' + (logo ? '<img alt="" src="' + logo + '">' : '') + '<div><div class="st-co">' + esc(company()) + '</div><div>Plot Ledger / Account Statement</div></div><div class="st-date">Tareekh: ' + dshow(today()) + '</div></div>' +
+        '<table class="st-kv"><tbody>' + kv.filter(function (r) { return r[1]; }).map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        '<table><thead><tr><th>Tareekh</th><th>Tafseel</th><th>Rasid</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Baqaya</th></tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr><td>' + dshow(r.d) + '</td><td>' + esc(r.txt) + '</td><td>' + esc(r.r) + '</td><td class="r">' + (r.dr ? money(r.dr) : '') + '</td><td class="r">' + (r.cr ? money(r.cr) : '') + '</td><td class="r">' + money(r.bal) + '</td></tr>'; }).join('') +
+        '</tbody><tfoot><tr><th colspan="3">Total</th><th class="r">' + money(totDr) + '</th><th class="r">' + money(totCr) + '</th><th class="r">' + money(totDr - totCr) + '</th></tr></tfoot></table>' +
+        '<div class="st-sign"><span>Client ke dastakhat</span><span>Manager ke dastakhat</span></div>';
+      $('#print').innerHTML = h;
+      setTimeout(function () { try { window.print(); } catch (e) { toast('Print is browser mein nahi chala.'); } }, 150);
+    });
+  }
+  function hashPin(pin) {
+    var s = 'plotkhata:' + pin;
+    if (window.crypto && crypto.subtle) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return pad(x.toString(16)); }).join(''); });
+    }
+    return Promise.resolve('b64:' + btoa(s));
+  }
+  var hiddenAt = 0;
+  function showLock() { if (!db.settings.pin) return; $('#lock').hidden = false; $('#lock-pin').value = ''; $('#lock-err').textContent = ''; setTimeout(function () { $('#lock-pin').focus(); }, 50); }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (ev) {
+    if (ev.target === $('#scrim')) { closeSheet(); return; }
+    var tr = ev.target.closest('tr[data-act]');
+    var el = tr || ev.target.closest('[data-act]'); if (!el) return;
+    var act = el.dataset.act, id = el.dataset.id;
+    switch (act) {
+      case 'close': closeSheet(); break;
+      case 'cf': ui.cf = el.dataset.k; render(); break;
+      case 'new-client': clientForm(''); break;
+      case 'edit-client': clientForm(id); break;
+      case 'new-plot': plotForm(id, ''); break;
+      case 'edit-plot': plotForm('', id); break;
+      case 'pay': payForm(id, ''); break;
+      case 'pay-edit': payForm(el.dataset.pid, id); break;
+      case 'new-sale': saleForm(); break;
+      case 'statement': printStatement(id); break;
+      case 'zoom': openSheet('<img class="zoom" alt="" data-pid="' + esc(el.dataset.pid) + '"><div class="btns" style="margin-top:12px"><button class="btn grow" data-act="close" type="button">Band karo</button></div>'); break;
+      case 'slot-del': draft[el.dataset.k].removed = true; draft[el.dataset.k].data = ''; refreshSlot(el.dataset.k); break;
+      case 'clear-sample':
+        var sc = db.clients.filter(function (c) { return c.sample; }).map(function (c) { return c.id; });
+        db.clients = db.clients.filter(function (c) { return !c.sample; });
+        db.plots = db.plots.filter(function (p) { return sc.indexOf(p.cid) < 0; });
+        db.ledger = db.ledger.filter(function (e) { return !e.sample; });
+        save(); render(); break;
+      case 'del-client': var dc = findC(id); confirmSheet('Client hatao?', esc(dc.name) + ' aur us ke sab plots aur ledger hamesha ke liye mit jayenge.', 'del-client-ok', 'data-id="' + id + '"'); break;
+      case 'del-client-ok':
+        var cc = findC(id); [cc.photo, cc.cf, cc.cb].forEach(photoDel);
+        db.plots = db.plots.filter(function (p) { return p.cid !== id; }); db.clients = db.clients.filter(function (c) { return c.id !== id; });
+        save(); closeSheet(); go('#/clients'); break;
+      case 'del-plot': var dp = findP(id); confirmSheet('Plot hatao?', 'Plot ' + esc(dp.no) + ' ka poora ledger mit jayega.', 'del-plot-ok', 'data-id="' + id + '"'); break;
+      case 'del-plot-ok': var cid = findP(id).cid; db.plots = db.plots.filter(function (p) { return p.id !== id; }); save(); closeSheet(); go('#/client/' + cid); break;
+      case 'pay-del': confirmSheet('Payment hatao?', 'Ye payment ledger se nikal di jayegi.', 'pay-del-ok', 'data-id="' + id + '" data-pid="' + el.dataset.pid + '"'); break;
+      case 'pay-del-ok': var pl = findP(el.dataset.pid); pl.pays = pl.pays.filter(function (x) { return x.id !== id; }); save(); closeSheet(); render(); break;
+      case 'del-sale': db.ledger = db.ledger.filter(function (e) { return e.id !== id; }); save(); render(); break;
+      case 'save-company':
+        db.settings.name = $('#st-name').value.trim(); save(); render(); toast('Save ho gaya.'); break;
+      case 'logo-del': photoDel(db.settings.logo); db.settings.logo = ''; save(); render(); break;
+      case 'pin-set': pinForm(); break;
+      case 'pin-off': confirmSheet('PIN hatao?', 'App bina PIN ke khulegi.', 'pin-off-ok'); break;
+      case 'pin-off-ok': db.settings.pin = ''; save(); closeSheet(); render(); break;
+      case 'export': exportBackup(false); break;
+      case 'export-share': exportBackup(true); break;
+      case 'reset': confirmSheet('Sab data mitao?', 'Tamam clients, plots, ledger aur tasveerain mit jayengi. Pehle backup le len.', 'reset-ok'); break;
+      case 'reset-ok':
+        collectPhotoIds().forEach(photoDel); db = blank(); save(); closeSheet(); go('#/home'); break;
+    }
+  });
+
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'q') { ui.q = t.value; $('#clist').innerHTML = clientListHtml(); hydrate($('#clist')); }
+    else if (t.id === 'cl-cnic') { t.value = maskCnic(t.value); }
+    else if (t.id === 'pl-marla' || t.id === 'pl-rate') { $('#pl-total').textContent = money(Math.round(num($('#pl-marla').value) * num($('#pl-rate').value))); }
+    else if (t.id === 'pl-booked') { var st = $('#pl-start'); if (st && !st.dataset.touched && t.value) st.value = addMonths(t.value, 1); }
+    else if (t.id === 'pl-start') { t.dataset.touched = '1'; }
+    else if (t.name === 'mode') { var g = $('#qgrp'); if (g) g.hidden = (t.value === 'cash'); }
+    else if (t.id === 'lock-pin' && t.value.length === 4) {
+      hashPin(t.value).then(function (h) { if (h === db.settings.pin) { $('#lock').hidden = true; } else { $('#lock-err').textContent = 'PIN galat hai.'; $('#lock-pin').value = ''; } });
+    }
+  });
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t.matches('input[type="file"][data-slot]')) {
+      var k = t.dataset.slot, f = t.files && t.files[0]; if (!f) return;
+      resizePhoto(f, k === 'photo' ? 480 : 1100).then(function (d) { draft[k] = { id: draft[k].id, data: d, removed: false }; refreshSlot(k); }).catch(function () { toast('Photo load nahi ho saki.'); });
+    } else if (t.id === 'st-logo-in') {
+      var lf = t.files && t.files[0]; if (!lf) return;
+      resizePhoto(lf, 400).then(function (d) { var old = db.settings.logo, nid = uid(); return photoPut(nid, d).then(function () { db.settings.logo = nid; photoDel(old); save(); render(); }); }).catch(function () { toast('Logo load nahi ho saka.'); });
+    } else if (t.id === 'imp-in') { importBackup(t.files && t.files[0]); }
+  });
+
+  function saveSlots(obj) {
+    var jobs = [];
+    ['photo', 'cf', 'cb'].forEach(function (k) {
+      var d = draft[k] || {};
+      if (d.data) { var nid = uid(); jobs.push(photoPut(nid, d.data).then(function () { if (d.id) photoDel(d.id); obj[k] = nid; })); }
+      else if (d.removed && d.id) { jobs.push(photoDel(d.id)); obj[k] = ''; }
+    });
+    return Promise.all(jobs);
+  }
+
+  document.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = ev.target.id, form = ev.target;
+    if (f === 'f-client') {
+      var name = $('#cl-name').value.trim();
+      if (!name) { $('#cl-err').textContent = 'Naam likhna zaroori hai.'; return; }
+      var cid = form.dataset.id, c = cid ? findC(cid) : { id: uid(), photo: '', cf: '', cb: '' };
+      c.name = name; c.rel = form.querySelector('input[name="rel"]:checked').value; c.relName = $('#cl-rel').value.trim(); c.cnic = $('#cl-cnic').value.trim();
+      c.phone = $('#cl-phone').value.trim(); c.phone2 = $('#cl-phone2').value.trim(); c.address = $('#cl-addr').value.trim(); c.note = $('#cl-note').value.trim();
+      saveSlots(c).then(function () { if (!cid) db.clients.push(c); save(); closeSheet(); go('#/client/' + c.id); });
+    } else if (f === 'f-plot') {
+      var marla = num($('#pl-marla').value), rate = num($('#pl-rate').value), mode = form.querySelector('input[name="mode"]:checked').value, err = $('#pl-err');
+      if (!$('#pl-no').value.trim()) { err.textContent = 'Plot number likhen.'; return; }
+      if (marla <= 0 || rate <= 0) { err.textContent = 'Marla aur rate dono likhen.'; return; }
+      var qist = num($('#pl-qist').value), start = $('#pl-start').value, booked = $('#pl-booked').value;
+      if (mode === 'qist' && (qist <= 0 || !start)) { err.textContent = 'Mahana qist aur pehli qist ki tareekh likhen.'; return; }
+      var total = Math.round(marla * rate), pid = form.dataset.id, p;
+      if (pid) { p = findP(pid); } else {
+        var adv = num($('#pl-adv').value);
+        if (adv > total) { err.textContent = 'Advance kul qeemat se zyada nahi ho sakta.'; return; }
+        p = { id: uid(), cid: form.dataset.cid, pays: [] };
+        if (adv > 0) p.pays.push({ id: uid(), d: booked, a: adv, t: 'advance', m: 'Cash', n: '', r: rcNo(db), ts: Date.now() });
+      }
+      p.no = $('#pl-no').value.trim(); p.block = $('#pl-block').value.trim(); p.marla = marla; p.rate = rate; p.mode = mode; p.booked = booked;
+      p.qist = mode === 'qist' ? qist : 0; p.start = mode === 'qist' ? start : ''; p.note = $('#pl-note').value.trim();
+      if (!pid) db.plots.push(p);
+      save(); closeSheet(); go('#/plot/' + p.id); render();
+    } else if (f === 'f-pay') {
+      var pl = findP(form.dataset.pid), x = form.dataset.id ? pl.pays.filter(function (y) { return y.id === form.dataset.id; })[0] : null, a = Math.round(num($('#py-a').value)), s = stats(pl);
+      var maxA = s.bal + (x ? x.a : 0);
+      if (a <= 0) { $('#py-err').textContent = 'Raqam likhen.'; return; }
+      if (a > maxA) { $('#py-err').textContent = 'Raqam baqaya (' + money(maxA) + ') se zyada hai.'; return; }
+      var rec = x || { id: uid(), r: rcNo(db), ts: Date.now() };
+      rec.a = a; rec.d = $('#py-d').value; rec.t = form.querySelector('input[name="pt"]:checked').value; rec.m = $('#py-m').value; rec.n = $('#py-n').value.trim();
+      if (!x) pl.pays.push(rec);
+      save(); closeSheet(); render();
+      var cl = findC(pl.cid);
+      if (!x) toast('Rasid ' + esc(rec.r) + ' ban gayi.' + (cl && cl.phone ? ' <a target="_blank" rel="noopener" href="' + esc(waLink(cl.phone, receiptMsg(pl, cl, rec))) + '">WhatsApp par bhejo</a>' : ''), 9000);
+    } else if (f === 'f-sale') {
+      var type = form.querySelector('input[name="lt"]:checked').value, party = $('#lf-party').value.trim();
+      if (type !== 'cash' && !party) { $('#lf-err').textContent = 'Party ka naam likhen.'; return; }
+      db.ledger.push({ id: uid(), d: $('#lf-d').value, type: type, party: party, a: Math.round(num($('#lf-a').value)), n: $('#lf-n').value.trim() });
+      save(); closeSheet(); render();
+    } else if (f === 'f-pin') {
+      var p1 = $('#pn-1').value, p2 = $('#pn-2').value;
+      if (!/^\d{4}$/.test(p1)) { $('#pn-err').textContent = 'PIN 4 number ka hona chahiye.'; return; }
+      if (p1 !== p2) { $('#pn-err').textContent = 'Dono PIN barabar nahi hain.'; return; }
+      hashPin(p1).then(function (h) { db.settings.pin = h; save(); closeSheet(); render(); toast('PIN lag gayi.'); });
+    }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (db.settings.pin && hiddenAt && Date.now() - hiddenAt > 60000) showLock();
+  });
+  window.addEventListener('hashchange', function () { closeSheet(); render(); window.scrollTo(0, 0); });
+
+  db = load(); save();
+  idbOpen().then(function () { render(); showLock(); });
+  if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+})();
+</script>
+</body>
+</html>
